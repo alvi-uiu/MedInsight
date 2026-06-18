@@ -1,0 +1,102 @@
+plugins {
+    id 'org.springframework.boot' version '3.4.1'
+    id 'java'
+    id 'idea'
+    id "com.diffplug.spotless" version "6.25.0"
+}
+
+apply plugin: 'io.spring.dependency-management'
+
+apply plugin: 'com.diffplug.spotless'
+
+
+group = 'com.tess4j'
+version = '1.6'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // spring boot
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    //spring data jpa + postgresql
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    implementation group: 'net.sourceforge.tess4j', name: 'tess4j', version: '5.15.0'
+
+    //Commons Codec for Base 64
+    implementation group: 'commons-codec', name: 'commons-codec', version: '1.18.0'
+
+    //Commons IO
+    implementation group: 'commons-io', name: 'commons-io', version: '2.19.0'
+
+    //JAI Image I/O for JPEG/PNG support
+    implementation group: 'com.github.jai-imageio', name: 'jai-imageio-core', version: '1.4.0'
+
+    //junit
+    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-api', version: '5.11.4'
+
+    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-engine', version: '5.11.4'
+
+
+    //rest-assured
+    testImplementation group: 'io.rest-assured', name: 'rest-assured', version: '5.5.5'
+
+    // Mockito for unit tests
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.14.2'
+
+    //spotless
+    implementation group: 'com.diffplug.spotless', name: 'spotless-plugin-gradle', version: '7.0.4'
+
+    // WebClient for Groq API
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+    // CSV Parsing
+    implementation 'org.apache.commons:commons-csv:1.10.0'
+
+    // Spring Security + JWT for Authentication
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
+
+    // Validation
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+spotless {
+  java {
+    importOrder()
+    removeUnusedImports()
+    cleanthat() 
+    googleJavaFormat() 
+    formatAnnotations()
+    licenseHeader '/* (C) $YEAR */' // or licenseHeaderFile
+  }
+}
+
+jar {
+    archiveBaseName.set('ocr-tess4j-rest')
+    manifest {
+        attributes 'Main-Class': 'com.tess4j.rest.Tess4jV1'
+    }
+}
+

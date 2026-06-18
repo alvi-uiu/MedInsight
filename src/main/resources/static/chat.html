@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedInsight - Medicine Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg-light: rgba(255, 255, 255, 0.25);
+            --glass-bg-dark: rgba(30, 30, 30, 0.6);
+            --glass-border-light: rgba(255, 255, 255, 0.4);
+            --glass-border-dark: rgba(255, 255, 255, 0.1);
+            --text-primary-light: #1a1a1a;
+            --text-primary-dark: #ffffff;
+            --text-secondary-light: #666666;
+            --text-secondary-dark: #a0a0a0;
+            --accent: #007AFF;
+            --accent-hover: #0051D5;
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-dark: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --backdrop-blur: 20px;
+            --message-user-bg: rgba(0, 122, 255, 0.8);
+            --message-bot-bg-light: rgba(255, 255, 255, 0.4);
+            --message-bot-bg-dark: rgba(60, 60, 60, 0.6);
+        }
+
+        [data-theme="light"] {
+            --glass-bg: var(--glass-bg-light);
+            --glass-border: var(--glass-border-light);
+            --text-primary: var(--text-primary-light);
+            --text-secondary: var(--text-secondary-light);
+            --shadow: var(--shadow-light);
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --message-bot-bg: var(--message-bot-bg-light);
+        }
+
+        [data-theme="dark"] {
+            --glass-bg: var(--glass-bg-dark);
+            --glass-border: var(--glass-border-dark);
+            --text-primary: var(--text-primary-dark);
+            --text-secondary: var(--text-secondary-dark);
+            --shadow: var(--shadow-dark);
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --message-bot-bg: var(--message-bot-bg-dark);
+        }
+
+        /* Fix select dropdown for dark mode */
+        select {
+            background-color: var(--glass-bg) !important;
+            color: var(--text-primary) !important;
+        }
+
+        select option {
+            background-color: #2d2d2d;
+            color: #ffffff;
+        }
+
+        [data-theme="light"] select option {
+            background-color: #ffffff;
+            color: #1a1a1a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            min-height: 100vh;
+            padding: 1rem;
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--backdrop-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo { display: flex; align-items: center; gap: 0.75rem; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: var(--accent);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .logo-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: white;
+            stroke-width: 2;
+        }
+        .logo h1 { font-size: 1.25rem; font-weight: 700; }
+        .logo p { font-size: 0.75rem; color: var(--text-secondary); margin-top: -2px; }
+
+        .nav-links { display: flex; gap: 0.75rem; align-items: center; }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .theme-toggle {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .welcome-message h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .example-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .example-chip {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .example-chip:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-user {
+            align-self: flex-end;
+            background: var(--message-user-bg);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-bot {
+            align-self: flex-start;
+            background: var(--message-bot-bg);
+            border: 1px solid var(--glass-border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .citations {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .citations strong {
+            color: var(--accent);
+        }
+
+        .input-container {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.875rem 1.25rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 14px;
+            background: var(--accent);
+            color: white;
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: var(--message-bot-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 1rem 1.25rem;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Message content formatting */
+        .message-bot strong {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .message-bot p {
+            margin: 0.5rem 0;
+        }
+
+        .message-bot ul, .message-bot ol {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .message-bot li {
+            margin: 0.25rem 0;
+        }
+
+        .section-title {
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .warning-box {
+            background: rgba(255, 59, 48, 0.1);
+            border-left: 3px solid #ff3b30;
+            padding: 0.75rem;
+            margin: 0.75rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: rgba(0, 122, 255, 0.1);
+            border-left: 3px solid var(--accent);
+            padding: 0.75rem;
+            margin: 0.75rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        @media (max-width: 640px) {
+            .container { padding: 0.5rem; }
+            .header { padding: 0.75rem 1rem; }
+            .chat-container { padding: 1rem; }
+            .message { max-width: 90%; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="container">
+        <div class="glass-card">
+            <div class="header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    </div>
+                    <div>
+                        <h1>MedInsight Chat</h1>
+                        <p>Ask about medicines</p>
+                    </div>
+                </div>
+                <div class="nav-links">
+                    <a href="/" class="btn btn-secondary" style="text-decoration: none;">Upload</a>
+                    <a href="/history.html" class="btn btn-secondary" style="text-decoration: none;">History</a>
+                    <a href="/reminders.html" class="btn btn-secondary" style="text-decoration: none;">🔔 Reminders</a>
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <svg id="theme-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dosage Calculator Widget -->
+            <div style="padding: 0.5rem 1.5rem; border-bottom: 1px solid var(--glass-border);">
+                <button onclick="toggleDosageCalc()" style="display: flex; align-items: center; gap: 0.5rem; background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.9rem; font-weight: 500;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                        <line x1="8" y1="8" x2="8" y2="8"></line>
+                        <line x1="12" y1="8" x2="12" y2="8"></line>
+                        <line x1="16" y1="8" x2="16" y2="8"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                        <line x1="8" y1="16" x2="12" y2="16"></line>
+                    </svg>
+                    Dosage Calculator
+                    <span id="dosageToggleIcon">▼</span>
+                </button>
+                <div id="dosageCalcPanel" style="display: none; padding: 1rem 0 0.5rem 0;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <input type="text" id="calcMedicineName" placeholder="Medicine Name" 
+                            style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary); font-size: 0.85rem;">
+                        <input type="text" id="calcDosagePattern" placeholder="Pattern: 1+0+1" 
+                            style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary); font-size: 0.85rem;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <input type="number" id="calcMgPerTablet" placeholder="mg per tablet" 
+                            style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary); font-size: 0.85rem;">
+                        <input type="number" id="calcDays" placeholder="Days" 
+                            style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary); font-size: 0.85rem;">
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button onclick="calculateDosage()" class="btn btn-primary" style="flex: 1; padding: 0.5rem; font-size: 0.85rem;">
+                            Calculate
+                        </button>
+                        <button onclick="addDosageToChat()" class="btn btn-secondary" style="padding: 0.5rem; font-size: 0.85rem;">
+                            Ask AI
+                        </button>
+                    </div>
+                    <div id="dosageResult" style="margin-top: 0.5rem; padding: 0.75rem; background: rgba(52, 199, 89, 0.1); border-radius: 8px; display: none; font-size: 0.85rem;"></div>
+                </div>
+            </div>
+
+            <div class="chat-container" id="chatContainer">
+                <div class="welcome-message">
+                    <h2>Welcome to Medicine Chat</h2>
+                    <p>Ask me about any medicine, dosage, side effects, or alternatives</p>
+                    <div class="example-questions">
+                        <span class="example-chip" onclick="setQuestion('What is Paracetamol used for?')">What is Paracetamol used for?</span>
+                        <span class="example-chip" onclick="setQuestion('Side effects of Amoxicillin')">Side effects of Amoxicillin</span>
+                        <span class="example-chip" onclick="setQuestion('Best medicine for fever')">Best medicine for fever</span>
+                        <span class="example-chip" onclick="setQuestion('Can I take Napa during pregnancy?')">Can I take Napa during pregnancy?</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="input-container">
+                <input type="text" class="chat-input" id="chatInput" 
+                       placeholder="Ask about a medicine..." 
+                       onkeypress="handleKeyPress(event)">
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 2px;">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+        }
+
+        function setQuestion(text) {
+            document.getElementById('chatInput').value = text;
+            document.getElementById('chatInput').focus();
+        }
+
+        function formatResponse(text) {
+            // Convert markdown-style formatting to clean HTML
+            let formatted = text
+                // Convert **bold** to <strong>
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                // Convert *italic* to <em>
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                // Convert numbered lists (1. text)
+                .replace(/^(\d+)\.\s+(.+)$/gm, '<li>$2</li>')
+                // Convert bullet points
+                .replace(/^[-•]\s+(.+)$/gm, '<li>$1</li>')
+                // Wrap consecutive li elements in ul
+                .replace(/(<li>.+<\/li>\n?)+/g, '<ul>$&</ul>')
+                // Add section titles for common headers
+                .replace(/^(Common side effects|Side effects|Safety warnings|Less common|Serious side effects|Interactions|Contraindications):$/gim, '<div class="section-title">$1</div>')
+                // Convert line breaks to paragraphs (but not inside lists)
+                .replace(/\n\n/g, '</p><p>')
+                // Wrap in paragraph if not already wrapped
+                .replace(/^([^<].+)$/gm, '<p>$1</p>');
+            
+            // Clean up: remove empty paragraphs and fix nested lists
+            formatted = formatted
+                .replace(/<p><\/p>/g, '')
+                .replace(/<p><(ul|li)>/g, '<$1>')
+                .replace(/<\/(ul|li)><\/p>/g, '</$1>');
+            
+            return formatted;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const container = document.getElementById('chatContainer');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const sendBtn = document.getElementById('sendBtn');
+            
+            const question = input.value.trim();
+            if (!question) return;
+
+            // Remove welcome message on first chat
+            const welcome = container.querySelector('.welcome-message');
+            if (welcome) welcome.remove();
+
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message message-user';
+            userMsg.textContent = question;
+            container.appendChild(userMsg);
+
+            // Clear input and disable button
+            input.value = '';
+            sendBtn.disabled = true;
+            
+            // Show typing indicator
+            typingIndicator.classList.add('active');
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                // Call API
+                const response = await fetch('/api/medicine/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+
+                // Hide typing indicator
+                typingIndicator.classList.remove('active');
+
+                // Add bot response
+                const botMsg = document.createElement('div');
+                botMsg.className = 'message message-bot';
+                
+                // Format answer with proper markdown parsing
+                let content = formatResponse(data.answer);
+                if (data.citations && data.citations.trim()) {
+                    content += `<div class="citations"><strong>📚 Sources:</strong><br>${data.citations.replace(/\n/g, '<br>')}</div>`;
+                }
+                botMsg.innerHTML = content;
+                container.appendChild(botMsg);
+
+            } catch (error) {
+                typingIndicator.classList.remove('active');
+                
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'message message-bot';
+                errorMsg.style.color = '#ff3b30';
+                errorMsg.textContent = 'Sorry, I had trouble connecting. Please try again.';
+                container.appendChild(errorMsg);
+            }
+
+            sendBtn.disabled = false;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Check for URL parameter on load
+        function checkUrlParameter() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const question = urlParams.get('question');
+            if (question) {
+                document.getElementById('chatInput').value = question;
+                sendMessage();
+                // Clear URL parameter
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+
+        // Run on page load
+        window.onload = checkUrlParameter;
+
+        // Dosage Calculator Functions
+        function toggleDosageCalc() {
+            const panel = document.getElementById('dosageCalcPanel');
+            const icon = document.getElementById('dosageToggleIcon');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                icon.textContent = '▲';
+            } else {
+                panel.style.display = 'none';
+                icon.textContent = '▼';
+            }
+        }
+
+        let lastDosageResult = null;
+
+        async function calculateDosage() {
+            const medicineName = document.getElementById('calcMedicineName').value;
+            const dosagePattern = document.getElementById('calcDosagePattern').value;
+            const mgPerTablet = parseInt(document.getElementById('calcMgPerTablet').value);
+            const days = parseInt(document.getElementById('calcDays').value);
+            const resultDiv = document.getElementById('dosageResult');
+
+            if (!medicineName || !dosagePattern || !mgPerTablet || !days) {
+                resultDiv.innerHTML = '<span style="color: #ff3b30;">Please fill in all fields</span>';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            resultDiv.innerHTML = '<span style="color: var(--text-secondary);">Calculating...</span>';
+            resultDiv.style.display = 'block';
+
+            try {
+                console.log('Sending dosage calculation:', { medicineName, dosagePattern, mgPerTablet, days });
+                const response = await fetch('/api/calculator/dosage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineName, dosagePattern, mgPerTablet, days })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const data = await response.json();
+                console.log('Dosage response:', data);
+
+                if (data.success) {
+                    lastDosageResult = data;
+                    resultDiv.innerHTML = `
+                        <strong>${data.medicine}</strong><br>
+                        Daily: ${data.dosagePattern.dailyTotal} tablet(s)
+                        (${data.dosagePattern.morning}+${data.dosagePattern.afternoon}+${data.dosagePattern.night})<br>
+                        Total for ${data.duration.days} days: <strong>${data.duration.totalTablets} tablets</strong> (${data.duration.totalMg}mg)
+                    `;
+                    resultDiv.style.display = 'block';
+                } else {
+                    resultDiv.innerHTML = `<span style="color: #ff3b30;">${data.error || 'Calculation failed'}</span>`;
+                    resultDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Dosage calculation error:', error);
+                resultDiv.innerHTML = `<span style="color: #ff3b30;">Error: ${error.message}</span>`;
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        function addDosageToChat() {
+            if (!lastDosageResult) {
+                alert('Please calculate dosage first');
+                return;
+            }
+            
+            const data = lastDosageResult;
+            const question = `Is the dosage calculation correct for ${data.medicine}: ${data.dosagePattern.dailyTotal} tablets daily (${data.dosagePattern.morning}+${data.dosagePattern.afternoon}+${data.dosagePattern.night}) for ${data.duration.days} days, totaling ${data.duration.totalTablets} tablets?`;
+            
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+.classpath
+.idea
+.project
+.log
+target/
+build/
+bin/
+.gradle/
+*.iml 
+*.ipr 
+*.iws
+out/
+.DS_Store

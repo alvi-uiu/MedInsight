@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedInsight - History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg-light: rgba(255, 255, 255, 0.25);
+            --glass-bg-dark: rgba(30, 30, 30, 0.6);
+            --glass-border-light: rgba(255, 255, 255, 0.4);
+            --glass-border-dark: rgba(255, 255, 255, 0.1);
+            --text-primary-light: #1a1a1a;
+            --text-primary-dark: #ffffff;
+            --text-secondary-light: #666666;
+            --text-secondary-dark: #a0a0a0;
+            --accent: #007AFF;
+            --accent-hover: #0051D5;
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-dark: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --backdrop-blur: 20px;
+        }
+
+        [data-theme="light"] {
+            --glass-bg: var(--glass-bg-light);
+            --glass-border: var(--glass-border-light);
+            --text-primary: var(--text-primary-light);
+            --text-secondary: var(--text-secondary-light);
+            --shadow: var(--shadow-light);
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        [data-theme="dark"] {
+            --glass-bg: var(--glass-bg-dark);
+            --glass-border: var(--glass-border-dark);
+            --text-primary: var(--text-primary-dark);
+            --text-secondary: var(--text-secondary-dark);
+            --shadow: var(--shadow-dark);
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        /* Fix select dropdown for dark mode */
+        select {
+            background-color: var(--glass-bg) !important;
+            color: var(--text-primary) !important;
+        }
+
+        select option {
+            background-color: #2d2d2d;
+            color: #ffffff;
+        }
+
+        [data-theme="light"] select option {
+            background-color: #ffffff;
+            color: #1a1a1a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            min-height: 100vh;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--backdrop-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo { display: flex; align-items: center; gap: 0.75rem; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: var(--accent);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+        }
+        .logo h1 { font-size: 1.5rem; font-weight: 700; }
+        .logo p { font-size: 0.75rem; color: var(--text-secondary); margin-top: -2px; }
+
+        .nav-links { display: flex; gap: 1rem; align-items: center; }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        .theme-toggle {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .history-list { display: flex; flex-direction: column; gap: 1rem; }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .history-id {
+            font-size: 0.875rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .history-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .history-preview {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            max-height: 100px;
+            overflow: hidden;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon { font-size: 4rem; margin-bottom: 1rem; }
+
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .detail-modal.active { display: block; }
+
+        .modal-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px; right: 0;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        .extracted-text-full {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 12px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.875rem;
+            line-height: 1.7;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="container">
+        <div class="glass-card">
+            <div class="header">
+                <div class="logo">
+                    <div class="logo-icon">📋</div>
+                    <div>
+                        <h1>MedInsight</h1>
+                        <p>Prescription History</p>
+                    </div>
+                </div>
+                <div class="nav-links">
+                    <a href="/" class="btn btn-secondary">← Upload New</a>
+                    <a href="/chat.html" class="btn btn-secondary">Chat</a>
+                    <a href="/reminders.html" class="btn btn-secondary">🔔 Reminders</a>
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search & Filter Controls -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 1rem; margin-bottom: 1.5rem; align-items: center;">
+                <div>
+                    <input type="text" id="searchInput" placeholder="Search medicines, text..." 
+                        style="width: 100%; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--glass-border); 
+                        background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.9rem;">
+                </div>
+                <div>
+                    <select id="categoryFilter" onchange="filterByCategory()" 
+                        style="width: 100%; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); 
+                        background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.9rem;">
+                        <option value="">All Categories</option>
+                        <option value="General">General</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Diabetes">Diabetes</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                        <option value="ENT">ENT</option>
+                        <option value="Dermatology">Dermatology</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button onclick="searchHistory()" class="btn btn-primary">Search</button>
+                    <button onclick="exportToCsv()" class="btn btn-secondary" style="white-space: nowrap;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        CSV
+                    </button>
+                </div>
+            </div>
+
+            <div id="historyList" class="history-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <h3>No prescriptions yet</h3>
+                    <p>Upload a prescription to see it here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailModal" class="detail-modal" onclick="closeModal(event)">
+        <div class="modal-content glass-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <h3 style="margin-bottom: 1rem;">Prescription #<span id="modalId"></span></h3>
+            <pre id="modalText" class="extracted-text-full"></pre>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            document.getElementById('theme-icon').textContent = newTheme === 'light' ? '☀️' : '🌙';
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/ocr/v1/images/users/web_user');
+                if (!response.ok) throw new Error('Failed to load history');
+                
+                const data = await response.json();
+                const historyList = document.getElementById('historyList');
+                
+                if (data.length === 0) {
+                    historyList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <h3>No prescriptions yet</h3>
+                            <p>Upload a prescription to see it here</p>
+                        </div>`;
+                    return;
+                }
+
+                historyList.innerHTML = data.map(item => `
+                    <div class="history-item" onclick="showDetail(${item.id}, \`${escapeHtml(item.text || 'No text extracted')}\`)">
+                        <div class="history-header">
+                            <span class="history-id">#${item.id}</span>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                ${item.category ? `<span style="background: var(--accent); color: white; padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.7rem;">${item.category}</span>` : ''}
+                                <span class="history-date">${item.extension?.toUpperCase() || 'UNKNOWN'}</span>
+                            </div>
+                        </div>
+                        <div class="history-preview">${escapeHtml((item.text || 'No text extracted').substring(0, 200))}${(item.text?.length > 200) ? '...' : ''}</div>
+                        ${item.createdAt ? `<div style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--text-secondary);">${new Date(item.createdAt).toLocaleDateString()}</div>` : ''}
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading history:', error);
+                document.getElementById('historyList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <h3>Failed to load history</h3>
+                        <p>${error.message}</p>
+                    </div>`;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showDetail(id, text) {
+            document.getElementById('modalId').textContent = id;
+            document.getElementById('modalText').textContent = text;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'detailModal' || event.target.classList.contains('modal-close')) {
+                document.getElementById('detailModal').classList.remove('active');
+            }
+        }
+
+        // Feature 2: Search History
+        async function searchHistory() {
+            const query = document.getElementById('searchInput').value;
+            const category = document.getElementById('categoryFilter').value;
+            
+            if (!query && !category) {
+                loadHistory();
+                return;
+            }
+
+            try {
+                let url;
+                if (category) {
+                    url = `/ocr/v1/images/users/web_user/search?query=${encodeURIComponent(query || '')}&category=${category}`;
+                } else {
+                    url = `/ocr/v1/images/users/web_user/search?query=${encodeURIComponent(query)}`;
+                }
+                
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Search failed');
+                
+                const data = await response.json();
+                displayHistory(data);
+            } catch (error) {
+                console.error('Search error:', error);
+                alert('Search failed: ' + error.message);
+            }
+        }
+
+        // Feature 4: Filter by Category
+        async function filterByCategory() {
+            const category = document.getElementById('categoryFilter').value;
+            
+            if (!category) {
+                loadHistory();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/ocr/v1/images/users/web_user/category/${category}`);
+                if (!response.ok) throw new Error('Filter failed');
+                
+                const data = await response.json();
+                displayHistory(data);
+            } catch (error) {
+                console.error('Filter error:', error);
+                alert('Filter failed: ' + error.message);
+            }
+        }
+
+        // Feature 3: Export to CSV
+        async function exportToCsv() {
+            try {
+                const response = await fetch('/ocr/v1/images/users/web_user/export');
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Export response not OK:', response.status, errorText);
+                    throw new Error(`Export failed: ${response.status} ${errorText || ''}`);
+                }
+
+                const contentType = response.headers.get('content-type');
+                console.log('Export content-type:', contentType);
+
+                const csv = await response.text();
+                console.log('CSV content preview:', csv.substring(0, 200));
+
+                // Check if response is actually CSV or error JSON
+                if (csv.trim().startsWith('{')) {
+                    const errorData = JSON.parse(csv);
+                    throw new Error(errorData.message || errorData.error || 'Export failed');
+                }
+
+                // Download CSV file
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `prescriptions_${new Date().toISOString().split('T')[0]}.csv`;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+                console.log('CSV export successful');
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Export failed: ' + error.message);
+            }
+        }
+
+        // Display history data
+        function displayHistory(data) {
+            const historyList = document.getElementById('historyList');
+            
+            if (data.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>No prescriptions found</h3>
+                        <p>Try a different search or filter</p>
+                    </div>`;
+                return;
+            }
+
+            historyList.innerHTML = data.map(item => `
+                <div class="history-item" onclick="showDetail(${item.id}, \`${escapeHtml(item.text || 'No text extracted')}\`)">
+                    <div class="history-header">
+                        <span class="history-id">#${item.id}</span>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            ${item.category ? `<span style="background: var(--accent); color: white; padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.7rem;">${item.category}</span>` : ''}
+                            <span class="history-date">${item.extension?.toUpperCase() || 'UNKNOWN'}</span>
+                        </div>
+                    </div>
+                    <div class="history-preview">${escapeHtml((item.text || 'No text extracted').substring(0, 200))}${(item.text?.length > 200) ? '...' : ''}</div>
+                    ${item.createdAt ? `<div style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--text-secondary);">${new Date(item.createdAt).toLocaleDateString()}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Load history on page load
+        loadHistory();
+    </script>
+</body>
+</html>

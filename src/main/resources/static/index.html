@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedInsight - Prescription OCR & Medicine Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg-light: rgba(255, 255, 255, 0.25);
+            --glass-bg-dark: rgba(30, 30, 30, 0.6);
+            --glass-border-light: rgba(255, 255, 255, 0.4);
+            --glass-border-dark: rgba(255, 255, 255, 0.1);
+            --text-primary-light: #1a1a1a;
+            --text-primary-dark: #ffffff;
+            --text-secondary-light: #666666;
+            --text-secondary-dark: #a0a0a0;
+            --accent: #007AFF;
+            --accent-hover: #0051D5;
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-dark: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --backdrop-blur: 20px;
+        }
+
+        [data-theme="light"] {
+            --glass-bg: var(--glass-bg-light);
+            --glass-border: var(--glass-border-light);
+            --text-primary: var(--text-primary-light);
+            --text-secondary: var(--text-secondary-light);
+            --shadow: var(--shadow-light);
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        [data-theme="dark"] {
+            --glass-bg: var(--glass-bg-dark);
+            --glass-border: var(--glass-border-dark);
+            --text-primary: var(--text-primary-dark);
+            --text-secondary: var(--text-secondary-dark);
+            --shadow: var(--shadow-dark);
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        /* Fix select dropdown for dark mode */
+        select {
+            background-color: var(--glass-bg) !important;
+            color: var(--text-primary) !important;
+        }
+
+        select option {
+            background-color: #2d2d2d;
+            color: #ffffff;
+        }
+
+        [data-theme="light"] select option {
+            background-color: #ffffff;
+            color: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .app-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--backdrop-blur));
+            -webkit-backdrop-filter: blur(var(--backdrop-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 600px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--backdrop-blur));
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), #5856D6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-logo h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .upload-area {
+            border: 2px dashed var(--glass-border);
+            border-radius: 20px;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(0, 122, 255, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--accent);
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1.25rem;
+            opacity: 0.9;
+        }
+
+        .upload-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .upload-hint {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .upload-formats {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .quick-chat-box {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .quick-chat-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .quick-q-btn {
+            background: rgba(0, 122, 255, 0.1);
+            border: 1px solid rgba(0, 122, 255, 0.3);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-q-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .medicine-detected {
+            background: rgba(52, 199, 89, 0.1);
+            border: 1px solid rgba(52, 199, 89, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .medicine-detected h4 {
+            color: #34c759;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .medicine-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .medicine-tag {
+            background: rgba(52, 199, 89, 0.2);
+            color: #34c759;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .medicine-tag:hover {
+            background: #34c759;
+            color: white;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--backdrop-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .extracted-text {
+            font-size: 0.9375rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            font-family: 'Monaco', 'Consolas', monospace;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .btn.loading .spinner {
+            display: inline-block;
+        }
+
+        .btn.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        .status-success {
+            background: rgba(52, 199, 89, 0.2);
+            color: #34c759;
+        }
+
+        .status-error {
+            background: rgba(255, 59, 48, 0.2);
+            color: #ff3b30;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .glass-card {
+                padding: 1.5rem;
+            }
+
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+            justify-content: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                max-width: 600px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="app-wrapper">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="nav-logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="background: linear-gradient(135deg, var(--accent), #5856D6); border-radius: 8px; padding: 6px;">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <h1>MedInsight</h1>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-btn active">Upload</a>
+                <a href="/chat.html" class="nav-btn">Chat</a>
+                <a href="/history.html" class="nav-btn">History</a>
+                <a href="/reminders.html" class="nav-btn">🔔 Reminders</a>
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="container">
+            <div class="main-grid">
+                <!-- Left: Upload Section -->
+                <div class="glass-card card-upload">
+                    <h2 class="section-title">Upload Prescription</h2>
+                    
+                    <!-- Category & Language Selection -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500;">Category</label>
+                            <select id="categorySelect" style="width: 100%; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.9rem;">
+                                <option value="General">General</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Diabetes">Diabetes</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                                <option value="ENT">ENT</option>
+                                <option value="Dermatology">Dermatology</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500;">OCR Language</label>
+                            <select id="languageSelect" style="width: 100%; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.9rem;">
+                                <option value="eng">English</option>
+                                <option value="ben">Bengali</option>
+                                <option value="eng+ben">English + Bengali</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                        <svg class="upload-icon-svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.6; margin-bottom: 1rem;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <div class="upload-text">Drop your prescription here</div>
+                        <div class="upload-hint">or click to browse</div>
+                        <div class="upload-formats">Supports: PDF, PNG, JPG</div>
+                    </div>
+
+                    <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" onchange="handleFileSelect(event)">
+
+                    <div class="preview-section" id="previewSection">
+                        <img class="preview-image" id="previewImage" alt="" style="display: none;" onerror="this.style.display='none';">
+                        <div class="button-group">
+                            <button class="btn btn-secondary" onclick="clearFile()">Clear</button>
+                            <button class="btn btn-primary" id="processBtn" onclick="processFile()">
+                                <div class="spinner"></div>
+                                <span class="btn-text">Extract & Save</span>
+                            </button>
+                        </div>
+                        <!-- Success Indicator -->
+                        <div id="successIndicator" style="display: none; text-align: center; margin-top: 1rem;">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            <p style="color: #34c759; font-weight: 600; margin-top: 0.5rem; font-size: 0.95rem;">Upload Successful</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Results & Chat -->
+                <div class="glass-card card-results" id="resultsCard">
+                    <h2 class="section-title">Extraction Results</h2>
+                    
+                    <!-- Detected Medicines -->
+                    <div class="medicine-detected" id="medicineDetected" style="display: none;">
+                        <h4 style="color: #34c759; font-size: 0.9rem; margin-bottom: 0.75rem;">Medicines Detected (Click to chat)</h4>
+                        <div class="medicine-tags" id="medicineTags"></div>
+                    </div>
+
+                    <!-- Extracted Text -->
+                    <div class="glass-panel">
+                        <div class="panel-header" style="font-weight: 600; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem;">
+                            Extracted Text
+                        </div>
+                        <pre class="extracted-text" id="extractedText"></pre>
+                    </div>
+
+                    <div id="statusBadge" class="status-badge"></div>
+
+                    <!-- Quick Chat Questions -->
+                    <div class="quick-chat-box" id="quickChatBox" style="display: none;">
+                        <div class="quick-chat-title">Ask about this prescription</div>
+                        <div class="quick-questions">
+                            <button class="quick-q-btn" onclick="askAboutPrescription('What are the side effects of these medicines?')">Side effects?</button>
+                            <button class="quick-q-btn" onclick="askAboutPrescription('Can I take these medicines together?')">Interactions?</button>
+                            <button class="quick-q-btn" onclick="askAboutPrescription('What is the dosage for these medicines?')">Dosage info</button>
+                            <button class="quick-q-btn" onclick="askAboutPrescription('What are these medicines used for?')">What do they treat?</button>
+                        </div>
+                    </div>
+
+                    <!-- Dosage Calculator Widget -->
+                    <div class="glass-panel" id="dosageCalculator" style="margin-top: 1rem;">
+                        <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Dosage Calculator</span>
+                            <button onclick="toggleDosageCalc()" style="background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.85rem;">
+                                Show/Hide
+                            </button>
+                        </div>
+                        <div id="dosageCalcContent" style="display: none;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+                                <input type="text" id="calcMedicineName" placeholder="Medicine Name" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary);">
+                                <input type="text" id="calcDosagePattern" placeholder="Pattern (e.g., 1+0+1)" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary);">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+                                <input type="number" id="calcMgPerTablet" placeholder="mg per tablet" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary);">
+                                <input type="number" id="calcDays" placeholder="Days" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary);">
+                            </div>
+                            <button class="btn btn-primary" onclick="calculateDosage()" style="width: 100%; padding: 0.6rem;">
+                                Calculate
+                            </button>
+                            <div id="dosageResult" style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(52, 199, 89, 0.1); border-radius: 8px; display: none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Full Chat Button -->
+                    <div style="margin-top: 1rem; text-align: center;">
+                        <a href="/chat.html" class="btn btn-primary" style="display: inline-block; text-decoration: none;">
+                            Open Full Medicine Chat
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 2rem; width: 90%; max-width: 400px; box-shadow: var(--shadow);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 id="authModalTitle" style="font-size: 1.25rem; font-weight: 600;">Login</h3>
+                <button onclick="toggleAuthModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-secondary);">&times;</button>
+            </div>
+            <div id="authForm">
+                <input type="text" id="authUsername" placeholder="Username" style="width: 100%; padding: 0.875rem; margin-bottom: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.95rem;">
+                <input type="email" id="authEmail" placeholder="Email" style="width: 100%; padding: 0.875rem; margin-bottom: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.95rem; display: none;">
+                <input type="text" id="authFullName" placeholder="Full Name" style="width: 100%; padding: 0.875rem; margin-bottom: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.95rem; display: none;">
+                <input type="password" id="authPassword" placeholder="Password" style="width: 100%; padding: 0.875rem; margin-bottom: 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.95rem;">
+                <div id="authError" style="color: #ff3b30; font-size: 0.85rem; margin-bottom: 0.75rem; display: none;"></div>
+                <button onclick="handleAuth()" class="btn btn-primary" style="width: 100%; margin-bottom: 0.75rem;">
+                    <span id="authBtnText">Login</span>
+                </button>
+                <p style="text-align: center; font-size: 0.85rem; color: var(--text-secondary);">
+                    <span id="authSwitchText">Don't have an account?</span>
+                    <button onclick="switchAuthMode()" style="background: none; border: none; color: var(--accent); cursor: pointer; font-weight: 500;" id="authSwitchBtn">Register</button>
+                </p>
+            </div>
+            <div id="authSuccess" style="display: none; text-align: center;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2" style="margin: 0 auto 1rem;">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <p id="authSuccessMsg" style="color: #34c759; font-weight: 600;">Success!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+            
+            if (newTheme === 'light') {
+                icon.textContent = '☀️';
+                text.textContent = 'Light';
+            } else {
+                icon.textContent = '🌙';
+                text.textContent = 'Dark';
+            }
+        }
+
+        // Drag and Drop
+        const uploadArea = document.getElementById('uploadArea');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover'), false);
+        });
+
+        uploadArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length) {
+                document.getElementById('fileInput').files = files;
+                handleFileSelect({ target: { files: files } });
+            }
+        }
+
+        // File Handling
+        let selectedFile = null;
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            selectedFile = file;
+            const previewSection = document.getElementById('previewSection');
+            const previewImage = document.getElementById('previewImage');
+            const uploadArea = document.getElementById('uploadArea');
+
+            previewSection.classList.add('active');
+            uploadArea.style.display = 'none';
+
+            // Show preview for images
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImage.src = e.target.result;
+                    previewImage.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // For PDFs, hide image preview
+                previewImage.style.display = 'none';
+            }
+        }
+
+        function clearFile() {
+            selectedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('previewSection').classList.remove('active');
+            document.getElementById('previewImage').style.display = 'none';
+            document.getElementById('previewImage').src = '';
+            document.getElementById('successIndicator').style.display = 'none';
+            document.getElementById('resultsCard').classList.remove('active');
+            document.getElementById('uploadArea').style.display = 'flex';
+            document.getElementById('processBtn').classList.remove('loading');
+            document.getElementById('processBtn').disabled = false;
+            document.getElementById('medicineDetected').style.display = 'none';
+            document.getElementById('quickChatBox').style.display = 'none';
+        }
+
+        // Extract medicines from OCR text using regex patterns
+        function extractMedicines(text) {
+            const found = [];
+            const lines = text.split('\n');
+            
+            // Pattern 1: Numbered prescriptions (1. MedicineName 5 mg Tablet)
+            const numberedPattern = /^\s*\d+[.\)]\s+([A-Za-z\s-]+?)(?:\s+\d+\s*mg)?\s+(Tablet|Capsule|Syrup|Injection|Cream|Ointment|Drop|Suspension)/i;
+            
+            // Pattern 2: Medicine with dosage pattern (1+0+1 or 0+0+1)
+            const dosagePattern = /([A-Za-z\s-]+?)(?:\s+\d+\s*mg)?\s+(Tablet|Capsule|Syrup|Injection|Cream|Ointment|Drop|Suspension).*\d\+\d\+\d/i;
+            
+            // Pattern 3: Word before "mg" that looks like a medicine
+            const mgPattern = /([A-Za-z][A-Za-z\s-]{2,})(?:\s+\d+\s*mg)/gi;
+            
+            // Pattern 4: Generic medicine names (common suffixes)
+            const genericPattern = /\b(Amlodipine|Amlopin|Atorvastatin|Atorva|Losartan|Losar|Clopidogrel|Omeprazole|Pansec|Aspirin|Pantoprazole|Esomeprazole|Metformin|Glimepiride|Gliclazide|Napa|Paracetamol|Ibuprofen|Diclofenac|Ciprofloxacin|Azithromycin|Amoxicillin|Cetirizine|Loratadine|Fexofenadine|Montelukast|Salbutamol|Bisoprolol|Atenolol|Metoprolol|Ramipril|Enalapril|Hydrochlorothiazide|Spironolactone|Furosemide|Digoxin|Warfarin|Apixaban|Rivaroxaban|Atorvastatin|Rosuvastatin|Simvastatin|Fenofibrate|Ezetimibe|Nitroglycerin|Isosorbide|Diltiazem|Verapamil|Amlodipine|Felodipine|Nifedipine)\b/gi;
+            
+            lines.forEach(line => {
+                // Try numbered pattern
+                const numberedMatch = line.match(numberedPattern);
+                if (numberedMatch) {
+                    const name = numberedMatch[1].trim();
+                    if (name && !found.includes(name)) {
+                        found.push(name);
+                    }
+                    return;
+                }
+                
+                // Try dosage pattern
+                const dosageMatch = line.match(dosagePattern);
+                if (dosageMatch) {
+                    const name = dosageMatch[1].trim();
+                    if (name && !found.includes(name)) {
+                        found.push(name);
+                    }
+                }
+            });
+            
+            // Try generic pattern on full text
+            let genericMatch;
+            while ((genericMatch = genericPattern.exec(text)) !== null) {
+                const name = genericMatch[1].trim();
+                if (name && !found.includes(name)) {
+                    found.push(name);
+                }
+            }
+            
+            // Try mg pattern as fallback
+            let mgMatch;
+            while ((mgMatch = mgPattern.exec(text)) !== null) {
+                const name = mgMatch[1].trim();
+                // Only add if it looks like a medicine name (capitalized, reasonable length)
+                if (name && name.length > 2 && name.length < 30 && /^[A-Z]/.test(name) && !found.includes(name)) {
+                    // Filter out common non-medicine words
+                    const nonMedicines = ['Patient', 'Date', 'Name', 'Age', 'Weight', 'Address', 'Diagnosis', 'Doctor', 'Dr', 'Chamber', 'Hospital', 'Follow', 'Monitor', 'Phone', 'Signature'];
+                    if (!nonMedicines.some(word => name.toLowerCase().includes(word.toLowerCase()))) {
+                        found.push(name);
+                    }
+                }
+            }
+            
+            return found;
+        }
+
+        // Show detected medicines
+        function showDetectedMedicines(medicines) {
+            const container = document.getElementById('medicineTags');
+            const section = document.getElementById('medicineDetected');
+            
+            if (medicines.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            container.innerHTML = medicines.map(med => 
+                `<span class="medicine-tag" onclick="chatAboutMedicine('${med}')">${med}</span>`
+            ).join('');
+            
+            section.style.display = 'block';
+        }
+
+        // Chat about specific medicine
+        function chatAboutMedicine(medicine) {
+            window.location.href = `/chat.html?question=${encodeURIComponent('Tell me about ' + medicine)}`;
+        }
+
+        // Ask about prescription
+        function askAboutPrescription(question) {
+            const text = document.getElementById('extractedText').textContent;
+            const medicines = extractMedicines(text);
+            const context = medicines.length > 0 ? `Medicines: ${medicines.join(', ')}. ` : '';
+            window.location.href = `/chat.html?question=${encodeURIComponent(context + question)}`;
+        }
+
+        // Process File
+        async function processFile() {
+            if (!selectedFile) return;
+
+            const btn = document.getElementById('processBtn');
+            const resultsSection = document.getElementById('resultsSection');
+            const extractedText = document.getElementById('extractedText');
+            const statusBadge = document.getElementById('statusBadge');
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                // Get category and language selections
+                const category = document.getElementById('categorySelect').value;
+                const language = document.getElementById('languageSelect').value;
+                let extractedContent = '';
+
+                if (selectedFile.type === 'application/pdf' || selectedFile.name.endsWith('.pdf')) {
+                    const formData = new FormData();
+                    formData.append('file', selectedFile);
+                    
+                    // Use multi-language PDF endpoint
+                    const convertResponse = await fetch(`/ocr/v1/convert-pdf?lang=${language}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (!convertResponse.ok) throw new Error('PDF conversion failed');
+                    const convertData = await convertResponse.json();
+                    extractedContent = convertData.text || 'No text extracted';
+                } else {
+                    let base64Image = await fileToBase64(selectedFile);
+                    base64Image = base64Image.split(',')[1];
+                    
+                    // Use multi-language image endpoint
+                    const formData = new FormData();
+                    formData.append('file', selectedFile);
+                    
+                    const convertResponse = await fetch(`/ocr/v1/convert-multilang?lang=${language}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (!convertResponse.ok) throw new Error('Image conversion failed');
+                    const convertData = await convertResponse.json();
+                    extractedContent = convertData.text || 'No text extracted';
+                }
+                
+                // Display extracted text
+                extractedText.textContent = extractedContent;
+                
+                // Detect and show medicines
+                const detectedMeds = extractMedicines(extractedContent);
+                showDetectedMedicines(detectedMeds);
+                
+                // Show quick chat box
+                document.getElementById('quickChatBox').style.display = 'block';
+                
+                // Show results card
+                document.getElementById('resultsCard').classList.add('active');
+                
+                // Show success checkmark
+                document.getElementById('successIndicator').style.display = 'block';
+                
+                statusBadge.className = 'status-badge status-success';
+                statusBadge.innerHTML = '<span>Complete</span>';
+
+            } catch (error) {
+                console.error('Error:', error);
+                extractedText.textContent = 'Error: ' + error.message;
+                resultsSection.classList.add('active');
+                
+                statusBadge.className = 'status-badge status-error';
+                statusBadge.innerHTML = '<span>✗</span><span>Failed</span>';
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==========================================
+        // NEW FEATURES JAVASCRIPT
+        // ==========================================
+
+        // Feature 1: User Authentication
+        let authMode = 'login';
+        let currentUser = localStorage.getItem('medinsight_user');
+        let authToken = localStorage.getItem('medinsight_token');
+
+        if (currentUser) {
+            document.getElementById('authBtn').textContent = currentUser;
+        }
+
+        function toggleAuthModal() {
+            const modal = document.getElementById('authModal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function switchAuthMode() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            document.getElementById('authModalTitle').textContent = authMode === 'login' ? 'Login' : 'Register';
+            document.getElementById('authBtnText').textContent = authMode === 'login' ? 'Login' : 'Register';
+            document.getElementById('authSwitchText').textContent = authMode === 'login' ? "Don't have an account?" : "Already have an account?";
+            document.getElementById('authSwitchBtn').textContent = authMode === 'login' ? 'Register' : 'Login';
+            document.getElementById('authEmail').style.display = authMode === 'register' ? 'block' : 'none';
+            document.getElementById('authFullName').style.display = authMode === 'register' ? 'block' : 'none';
+            document.getElementById('authError').style.display = 'none';
+        }
+
+        async function handleAuth() {
+            const username = document.getElementById('authUsername').value;
+            const password = document.getElementById('authPassword').value;
+            const email = document.getElementById('authEmail').value;
+            const fullName = document.getElementById('authFullName').value;
+
+            if (!username || !password) {
+                showAuthError('Please fill in all fields');
+                return;
+            }
+
+            try {
+                const url = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+                const body = authMode === 'login' 
+                    ? { username, password }
+                    : { username, password, email, fullName };
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    localStorage.setItem('medinsight_token', data.token);
+                    localStorage.setItem('medinsight_user', data.username);
+                    document.getElementById('authForm').style.display = 'none';
+                    document.getElementById('authSuccess').style.display = 'block';
+                    document.getElementById('authSuccessMsg').textContent = authMode === 'login' ? 'Login successful!' : 'Registration successful!';
+                    document.getElementById('authBtn').textContent = data.username;
+                    setTimeout(() => toggleAuthModal(), 1500);
+                } else {
+                    showAuthError(data.message);
+                }
+            } catch (error) {
+                showAuthError('Network error. Please try again.');
+            }
+        }
+
+        function showAuthError(msg) {
+            const err = document.getElementById('authError');
+            err.textContent = msg;
+            err.style.display = 'block';
+        }
+
+        // Feature 5: Dosage Calculator
+        function toggleDosageCalc() {
+            const content = document.getElementById('dosageCalcContent');
+            content.style.display = content.style.display === 'block' ? 'none' : 'block';
+        }
+
+        async function calculateDosage() {
+            const medicineName = document.getElementById('calcMedicineName').value;
+            const dosagePattern = document.getElementById('calcDosagePattern').value;
+            const mgPerTablet = parseInt(document.getElementById('calcMgPerTablet').value);
+            const days = parseInt(document.getElementById('calcDays').value);
+            const resultDiv = document.getElementById('dosageResult');
+
+            if (!medicineName || !dosagePattern || !mgPerTablet || !days) {
+                resultDiv.innerHTML = '<span style="color: #ff3b30;">Please fill in all fields</span>';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            resultDiv.innerHTML = '<span style="color: var(--text-secondary);">Calculating...</span>';
+            resultDiv.style.display = 'block';
+
+            try {
+                console.log('Sending dosage calculation:', { medicineName, dosagePattern, mgPerTablet, days });
+                const response = await fetch('/api/calculator/dosage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medicineName, dosagePattern, mgPerTablet, days })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const data = await response.json();
+                console.log('Dosage response:', data);
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <strong>${data.medicine}</strong><br>
+                        Daily: ${data.dosagePattern.dailyTotal} tablet(s)
+                        (${data.dosagePattern.morning}+${data.dosagePattern.afternoon}+${data.dosagePattern.night})<br>
+                        Total for ${data.duration.days} days: <strong>${data.duration.totalTablets} tablets</strong> (${data.duration.totalMg}mg)
+                    `;
+                    resultDiv.style.display = 'block';
+                } else {
+                    resultDiv.innerHTML = `<span style="color: #ff3b30;">${data.error || 'Calculation failed'}</span>`;
+                    resultDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Dosage calculation error:', error);
+                resultDiv.innerHTML = `<span style="color: #ff3b30;">Error: ${error.message}</span>`;
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('authModal').addEventListener('click', (e) => {
+            if (e.target.id === 'authModal') toggleAuthModal();
+        });
+
+        // Check auth on load
+        async function checkAuth() {
+            if (authToken) {
+                try {
+                    const response = await fetch('/api/auth/validate', {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+                    if (!response.ok) {
+                        localStorage.removeItem('medinsight_token');
+                        localStorage.removeItem('medinsight_user');
+                    }
+                } catch (e) {
+                    console.log('Auth check failed');
+                }
+            }
+        }
+        checkAuth();
+    </script>
+</body>
+</html>

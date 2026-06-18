@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedInsight - Medicine Reminders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg-light: rgba(255, 255, 255, 0.25);
+            --glass-bg-dark: rgba(30, 30, 30, 0.6);
+            --glass-border-light: rgba(255, 255, 255, 0.4);
+            --glass-border-dark: rgba(255, 255, 255, 0.1);
+            --text-primary-light: #1a1a1a;
+            --text-primary-dark: #ffffff;
+            --text-secondary-light: #666666;
+            --text-secondary-dark: #a0a0a0;
+            --accent: #007AFF;
+            --accent-hover: #0051D5;
+            --danger: #FF3B30;
+            --success: #34C759;
+            --warning: #FF9500;
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-dark: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --backdrop-blur: 20px;
+        }
+
+        [data-theme="light"] {
+            --glass-bg: var(--glass-bg-light);
+            --glass-border: var(--glass-border-light);
+            --text-primary: var(--text-primary-light);
+            --text-secondary: var(--text-secondary-light);
+            --shadow: var(--shadow-light);
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        [data-theme="dark"] {
+            --glass-bg: var(--glass-bg-dark);
+            --glass-border: var(--glass-border-dark);
+            --text-primary: var(--text-primary-dark);
+            --text-secondary: var(--text-secondary-dark);
+            --shadow: var(--shadow-dark);
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .app-wrapper { min-height: 100vh; display: flex; flex-direction: column; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        nav {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--backdrop-blur));
+            border-bottom: 1px solid var(--glass-border);
+            padding: 16px 0;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .nav-content {
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-size: 20px; font-weight: 700; color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .nav-links { display: flex; gap: 8px; align-items: center; }
+
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none;
+            padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--glass-bg); color: var(--text-primary);
+        }
+
+        .theme-btn {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: var(--text-primary); padding: 8px 14px; border-radius: 8px;
+            cursor: pointer; font-size: 14px; transition: all 0.2s;
+        }
+
+        .theme-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+        main { flex: 1; padding: 32px 0; }
+
+        .page-header { margin-bottom: 28px; }
+
+        .page-header h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+
+        .page-header p { color: var(--text-secondary); font-size: 15px; }
+
+        .grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+
+        @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--backdrop-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 17px; font-weight: 600; margin-bottom: 18px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .badge {
+            background: var(--danger); color: white; font-size: 11px; font-weight: 700;
+            padding: 2px 7px; border-radius: 20px; min-width: 20px; text-align: center;
+        }
+
+        .badge.hidden { display: none; }
+
+        label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; color: var(--text-secondary); }
+
+        input, select, textarea {
+            width: 100%; padding: 10px 14px; border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg); color: var(--text-primary);
+            font-family: inherit; font-size: 14px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        textarea { resize: vertical; min-height: 70px; }
+
+        .form-row { margin-bottom: 14px; }
+
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .time-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+        .time-tag {
+            display: flex; align-items: center; gap: 5px;
+            background: rgba(0,122,255,0.15); border: 1px solid rgba(0,122,255,0.3);
+            color: var(--accent); padding: 4px 10px; border-radius: 20px; font-size: 13px;
+        }
+
+        .time-tag button {
+            width: auto; background: none; border: none; color: var(--accent);
+            cursor: pointer; font-size: 15px; padding: 0; line-height: 1;
+        }
+
+        .time-add-row { display: flex; gap: 8px; }
+
+        .time-add-row input { flex: 1; }
+
+        .btn {
+            padding: 10px 18px; border-radius: 10px; border: none;
+            font-family: inherit; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+        .btn-danger { background: rgba(255,59,48,0.15); color: var(--danger); border: 1px solid rgba(255,59,48,0.3); }
+        .btn-danger:hover { background: var(--danger); color: white; }
+
+        .btn-ghost { background: var(--glass-bg); color: var(--text-secondary); border: 1px solid var(--glass-border); }
+        .btn-ghost:hover { color: var(--text-primary); }
+
+        .btn-success { background: rgba(52,199,89,0.15); color: var(--success); border: 1px solid rgba(52,199,89,0.3); }
+        .btn-success:hover { background: var(--success); color: white; }
+
+        .reminder-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .reminder-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px; padding: 16px;
+        }
+
+        .reminder-card.inactive { opacity: 0.55; }
+
+        .reminder-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+
+        .reminder-name { font-weight: 600; font-size: 15px; }
+
+        .reminder-dosage { color: var(--text-secondary); font-size: 13px; }
+
+        .reminder-times { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+        .reminder-time-chip {
+            background: rgba(0,122,255,0.12); color: var(--accent);
+            padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+        }
+
+        .reminder-meta { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+        .reminder-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+        .status-chip {
+            display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+        }
+
+        .status-chip.active { background: rgba(52,199,89,0.15); color: var(--success); }
+        .status-chip.inactive { background: rgba(255,149,0,0.15); color: var(--warning); }
+
+        .notification-list { display: flex; flex-direction: column; gap: 10px; max-height: 500px; overflow-y: auto; }
+
+        .notification-item {
+            padding: 12px 14px; border-radius: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            cursor: pointer; transition: all 0.2s;
+        }
+
+        .notification-item:hover { border-color: var(--accent); }
+
+        .notification-item.unread { border-left: 3px solid var(--accent); }
+
+        .notification-msg { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+
+        .notification-time { font-size: 11px; color: var(--text-secondary); }
+
+        .empty-state {
+            text-align: center; padding: 32px 0;
+            color: var(--text-secondary); font-size: 14px;
+        }
+
+        .empty-icon { font-size: 36px; margin-bottom: 8px; }
+
+        .btn-full { width: 100%; justify-content: center; display: flex; }
+
+        .mark-all-btn {
+            font-size: 12px; color: var(--accent); background: none; border: none;
+            cursor: pointer; font-family: inherit; font-weight: 500;
+        }
+
+        .mark-all-btn:hover { text-decoration: underline; }
+
+        .notif-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+        .edit-mode-btns { display: flex; gap: 6px; }
+
+        .alert {
+            padding: 12px 16px; border-radius: 10px; font-size: 14px;
+            margin-bottom: 14px; display: none;
+        }
+        .alert.success { background: rgba(52,199,89,0.15); color: var(--success); border: 1px solid rgba(52,199,89,0.3); }
+        .alert.error { background: rgba(255,59,48,0.15); color: var(--danger); border: 1px solid rgba(255,59,48,0.3); }
+        .alert.show { display: block; }
+    </style>
+</head>
+<body data-theme="light">
+<div class="app-wrapper">
+    <nav>
+        <div class="container">
+            <div class="nav-content">
+                <a href="/" class="nav-logo">MedInsight</a>
+                <div class="nav-links">
+                    <a href="/">Home</a>
+                    <a href="/chat.html">Medicine Chat</a>
+                    <a href="/history.html">History</a>
+                    <a href="/reminders.html" class="active">Reminders</a>
+                    <button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1>Medicine Reminders</h1>
+                <p>Set daily medicine schedules and get in-app notifications when it's time to take them.</p>
+            </div>
+
+            <div class="grid">
+                <!-- Left: Create / Edit form + reminder list -->
+                <div>
+                    <!-- Form -->
+                    <div class="card" style="margin-bottom:20px">
+                        <div class="card-title" id="formTitle">➕ New Reminder</div>
+                        <div class="alert" id="formAlert"></div>
+
+                        <input type="hidden" id="editId">
+
+                        <div class="form-row">
+                            <label>Medicine Name *</label>
+                            <input type="text" id="medicineName" placeholder="e.g. Paracetamol">
+                        </div>
+
+                        <div class="form-row">
+                            <label>Dosage</label>
+                            <input type="text" id="dosage" placeholder="e.g. 500mg, 1 tablet">
+                        </div>
+
+                        <div class="form-row">
+                            <label>Reminder Times *</label>
+                            <div class="time-add-row">
+                                <input type="time" id="newTime">
+                                <button class="btn btn-ghost btn-sm" onclick="addTime()">+ Add</button>
+                            </div>
+                            <div class="time-tags" id="timeTags"></div>
+                        </div>
+
+                        <div class="form-row form-row-2">
+                            <div>
+                                <label>Start Date</label>
+                                <input type="date" id="startDate">
+                            </div>
+                            <div>
+                                <label>End Date (optional)</label>
+                                <input type="date" id="endDate">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Notes</label>
+                            <textarea id="notes" placeholder="e.g. Take after meals"></textarea>
+                        </div>
+
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-primary" onclick="saveReminder()">Save Reminder</button>
+                            <button class="btn btn-ghost" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Reminder list -->
+                    <div class="card">
+                        <div class="card-title">📋 Your Reminders</div>
+                        <div class="reminder-list" id="reminderList">
+                            <div class="empty-state">
+                                <div class="empty-icon">💊</div>
+                                Loading reminders…
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Notifications -->
+                <div class="card">
+                    <div class="notif-header">
+                        <div class="card-title" style="margin-bottom:0">
+                            🔔 Notifications
+                            <span class="badge hidden" id="unreadBadge">0</span>
+                        </div>
+                        <button class="mark-all-btn" onclick="markAllRead()">Mark all read</button>
+                    </div>
+                    <div class="notification-list" id="notificationList">
+                        <div class="empty-state">
+                            <div class="empty-icon">🔕</div>
+                            No notifications yet
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const BASE = 'http://localhost:8080';
+    let selectedTimes = [];
+    let editingId = null;
+    let lastSpokenId = null;
+
+    function jsonHeaders() {
+        return { 'Content-Type': 'application/json' };
+    }
+
+    // ── Voice Notification ────────────────────────────────────────────────────
+    function speakNotification(message) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function requestNotificationPermission() {
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    }
+
+    function showDesktopNotification(message) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Medicine Reminder', { body: message });
+        }
+    }
+
+    function showReminderPopup(message) {
+        const toast = document.getElementById('reminderToast');
+        toast.textContent = '💊 ' + message;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 4000);
+    }
+
+    // ── Theme ─────────────────────────────────────────────────────────────────
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.querySelector('.theme-btn');
+        if (body.dataset.theme === 'light') {
+            body.dataset.theme = 'dark';
+            btn.textContent = '☀️ Light';
+        } else {
+            body.dataset.theme = 'light';
+            btn.textContent = '🌙 Dark';
+        }
+    }
+
+    // ── Time tag management ───────────────────────────────────────────────────
+    function addTime() {
+        const val = document.getElementById('newTime').value;
+        if (!val || selectedTimes.includes(val)) return;
+        selectedTimes.push(val);
+        selectedTimes.sort();
+        renderTimeTags();
+        document.getElementById('newTime').value = '';
+    }
+
+    function removeTime(t) {
+        selectedTimes = selectedTimes.filter(x => x !== t);
+        renderTimeTags();
+    }
+
+    function renderTimeTags() {
+        const container = document.getElementById('timeTags');
+        container.innerHTML = selectedTimes.map(t =>
+            `<span class="time-tag">${t}<button onclick="removeTime('${t}')">×</button></span>`
+        ).join('');
+    }
+
+    // ── Alert helper ──────────────────────────────────────────────────────────
+    function showAlert(type, msg) {
+        const el = document.getElementById('formAlert');
+        el.textContent = msg;
+        el.className = `alert ${type} show`;
+        setTimeout(() => el.classList.remove('show'), 3500);
+    }
+
+    // ── Save reminder (create or update) ─────────────────────────────────────
+    async function saveReminder() {
+        // Auto-add time if user forgot to click "+ Add"
+        const timeInput = document.getElementById('newTime');
+        if (timeInput.value && !selectedTimes.includes(timeInput.value)) {
+            addTime();
+        }
+
+        const name = document.getElementById('medicineName').value.trim();
+        if (!name) { showAlert('error', 'Medicine name is required.'); return; }
+        if (selectedTimes.length === 0) { showAlert('error', 'Add at least one reminder time.'); return; }
+
+        const body = {
+            medicineName: name,
+            dosage: document.getElementById('dosage').value.trim() || null,
+            reminderTimes: selectedTimes.join(','),
+            startDate: document.getElementById('startDate').value || null,
+            endDate: document.getElementById('endDate').value || null,
+            notes: document.getElementById('notes').value.trim() || null
+        };
+
+        const url = editingId ? `${BASE}/api/reminders/${editingId}` : `${BASE}/api/reminders`;
+        const method = editingId ? 'PUT' : 'POST';
+
+        try {
+            const res = await fetch(url, { method, headers: jsonHeaders(), body: JSON.stringify(body) });
+            if (!res.ok) throw new Error(await res.text());
+            showAlert('success', editingId ? 'Reminder updated!' : 'Reminder created!');
+            cancelEdit();
+            loadReminders();
+        } catch (e) {
+            showAlert('error', 'Failed to save reminder: ' + e.message);
+        }
+    }
+
+    // ── Edit reminder ─────────────────────────────────────────────────────────
+    function startEdit(r) {
+        editingId = r.id;
+        document.getElementById('formTitle').textContent = '✏️ Edit Reminder';
+        document.getElementById('medicineName').value = r.medicineName;
+        document.getElementById('dosage').value = r.dosage || '';
+        document.getElementById('startDate').value = r.startDate || '';
+        document.getElementById('endDate').value = r.endDate || '';
+        document.getElementById('notes').value = r.notes || '';
+        selectedTimes = r.reminderTimes ? r.reminderTimes.split(',') : [];
+        renderTimeTags();
+        document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        editingId = null;
+        document.getElementById('formTitle').textContent = '➕ New Reminder';
+        document.getElementById('medicineName').value = '';
+        document.getElementById('dosage').value = '';
+        document.getElementById('startDate').value = '';
+        document.getElementById('endDate').value = '';
+        document.getElementById('notes').value = '';
+        selectedTimes = [];
+        renderTimeTags();
+        document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    // ── Toggle / Delete ───────────────────────────────────────────────────────
+    async function toggleReminder(id) {
+        await fetch(`${BASE}/api/reminders/${id}/toggle`, { method: 'PATCH', headers: jsonHeaders() });
+        loadReminders();
+    }
+
+    async function deleteReminder(id) {
+        if (!confirm('Delete this reminder?')) return;
+        await fetch(`${BASE}/api/reminders/${id}`, { method: 'DELETE', headers: jsonHeaders() });
+        loadReminders();
+    }
+
+    // ── Load reminders ────────────────────────────────────────────────────────
+    async function loadReminders() {
+        const container = document.getElementById('reminderList');
+        try {
+            const res = await fetch(`${BASE}/api/reminders`, { headers: jsonHeaders() });
+            const list = await res.json();
+            if (!list.length) {
+                container.innerHTML = `<div class="empty-state"><div class="empty-icon">💊</div>No reminders yet. Create one above!</div>`;
+                return;
+            }
+            container.innerHTML = list.map(r => {
+                const times = (r.reminderTimes || '').split(',').map(t =>
+                    `<span class="reminder-time-chip">⏰ ${t.trim()}</span>`).join('');
+                const dates = r.endDate
+                    ? `${r.startDate} → ${r.endDate}`
+                    : `From ${r.startDate || 'today'}`;
+                return `
+                <div class="reminder-card ${r.active ? '' : 'inactive'}">
+                    <div class="reminder-header">
+                        <div>
+                            <div class="reminder-name">${r.medicineName}</div>
+                            ${r.dosage ? `<div class="reminder-dosage">${r.dosage}</div>` : ''}
+                        </div>
+                        <span class="status-chip ${r.active ? 'active' : 'inactive'}">${r.active ? 'Active' : 'Paused'}</span>
+                    </div>
+                    <div class="reminder-times">${times}</div>
+                    <div class="reminder-meta">${dates}${r.notes ? ' · ' + r.notes : ''}</div>
+                    <div class="reminder-actions">
+                        <button class="btn btn-sm btn-ghost" onclick='startEdit(${JSON.stringify(r)})'>Edit</button>
+                        <button class="btn btn-sm ${r.active ? 'btn-ghost' : 'btn-success'}" onclick="toggleReminder(${r.id})">${r.active ? 'Pause' : 'Resume'}</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteReminder(${r.id})">Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        } catch (e) {
+            container.innerHTML = `<div class="empty-state">Failed to load reminders.</div>`;
+        }
+    }
+
+    // ── Notifications ─────────────────────────────────────────────────────────
+    async function loadNotifications() {
+        const container = document.getElementById('notificationList');
+        const badge = document.getElementById('unreadBadge');
+        try {
+            const [notifRes, countRes] = await Promise.all([
+                fetch(`${BASE}/api/notifications`, { headers: jsonHeaders() }),
+                fetch(`${BASE}/api/notifications/unread-count`, { headers: jsonHeaders() })
+            ]);
+            const notifications = await notifRes.json();
+            const { count } = await countRes.json();
+
+            badge.textContent = count;
+            badge.classList.toggle('hidden', count === 0);
+
+            if (!notifications.length) {
+                container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔕</div>No notifications yet</div>`;
+                return;
+            }
+
+            // Voice notification logic: Speak the latest unread notification if it's new
+            const unreadNotifications = notifications.filter(n => !n.read);
+            if (unreadNotifications.length > 0) {
+                // Sort by ID descending to get the newest
+                const newest = unreadNotifications.sort((a, b) => b.id - a.id)[0];
+                if (lastSpokenId === null || newest.id > lastSpokenId) {
+                    speakNotification(newest.message);
+                    showDesktopNotification(newest.message);
+                    showReminderPopup(newest.message);
+                    lastSpokenId = newest.id;
+                }
+            }
+
+            container.innerHTML = notifications.map(n => {
+                const when = new Date(n.createdAt).toLocaleString();
+                return `
+                <div class="notification-item ${n.read ? '' : 'unread'}" onclick="markRead(${n.id}, this)">
+                    <div class="notification-msg">${n.message}</div>
+                    <div class="notification-time">${when}</div>
+                </div>`;
+            }).join('');
+        } catch (e) {
+            container.innerHTML = `<div class="empty-state">Failed to load notifications.</div>`;
+        }
+    }
+
+    async function markRead(id, el) {
+        await fetch(`${BASE}/api/notifications/${id}/read`, { method: 'PATCH', headers: jsonHeaders() });
+        el.classList.remove('unread');
+        loadNotifications();
+    }
+
+    async function markAllRead() {
+        await fetch(`${BASE}/api/notifications/read-all`, { method: 'PATCH', headers: jsonHeaders() });
+        loadNotifications();
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+
+    requestNotificationPermission();
+    loadReminders();
+    loadNotifications();
+    // Poll for new notifications every 60 seconds
+    setInterval(loadNotifications, 60000);
+</script>
+
+<div id="reminderToast" style="display:none; position:fixed; bottom:24px; right:24px;
+     background:#2563eb; color:#fff; padding:14px 20px; border-radius:10px;
+     font-size:1rem; z-index:9999; max-width:320px; box-shadow:0 4px 16px rgba(0,0,0,0.3);
+     line-height:1.4;"></div>
+</body>
+</html>
